@@ -5,6 +5,7 @@
 #include <math.h>
 #include <libpad.h>
 #include <gsKit.h>
+#include <dmaKit.h>
 
 #define PI 3.14159265f
 #define WORLD_LIMIT 38.0f
@@ -177,10 +178,20 @@ int main(int argc,char *argv[]) {
     (void)argc;(void)argv;
     gs=gsKit_init_global();
     if(!gs) return 1;
+    /* gsKit requires the GIF DMA channel to be initialized before
+       submitting any drawing commands. Without this, the game boots to black. */
     gs->Mode=gsKit_check_rom();
     gs->Interlace=GS_INTERLACED;
     gs->DoubleBuffering=GS_SETTING_ON;
+    gs->PrimAlphaEnable=GS_SETTING_ON;
+    gsKit_set_primalpha(gs, GS_SETREG_ALPHA(0,1,0,1,0), 0);
+    dmaKit_init(D_CTRL_RELE_OFF, D_CTRL_MFD_OFF, D_CTRL_STS_UNSPEC,
+                D_CTRL_STD_OFF, D_CTRL_RCYC_8, 1 << DMA_CHANNEL_GIF);
+    dmaKit_chan_init(DMA_CHANNEL_GIF);
+    gsKit_set_clamp(gs, GS_CMODE_REPEAT);
+    gsKit_vram_clear(gs);
     gsKit_init_screen(gs);
+    gsKit_mode_switch(gs, GS_ONESHOT);
     pad_init();
     while(1) {
         update_game();
