@@ -23,6 +23,7 @@ jobs:
           echo "PS2DEV=$PS2DEV"
           echo "PS2SDK=$PS2SDK"
           echo "GSKIT=$GSKIT"
+          apk add --no-cache make file
           make clean
           make -j2
       - name: Verify executable
