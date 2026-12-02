@@ -45,3 +45,6 @@ With PS2SDK and gsKit installed and PS2DEV, PS2SDK, and GSKIT configured:
 ## License
 
 Game code: MIT. PS2SDK and gsKit remain under their respective upstream licenses.
+
+
+Build note: the CI container installs `make` and `file` before compiling because the upstream runtime image ships without those host utilities.
