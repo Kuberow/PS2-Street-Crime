@@ -49,7 +49,7 @@ jobs:
             -sysid PLAYSTATION \
             -volset STREETCRIME \
             -publisher KUBEROW \
-            -application STREETCRIME \
+            -A STREETCRIME \
             -iso-level 2 -l -r disc
           test -s STREETCRIME.iso
           file STREETCRIME.iso
