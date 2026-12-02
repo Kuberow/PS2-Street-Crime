@@ -39,7 +39,7 @@ static void pad_init(void) {
     for(int i=0;i<30;i++) {
         int s=padGetState(0,0);
         if(s==PAD_STATE_STABLE || s==PAD_STATE_FINDCTP1) break;
-        nopdelay();
+        for(volatile int wait=0; wait<50000; ++wait) { }
     }
     padReady=1;
 }
