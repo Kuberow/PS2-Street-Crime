@@ -1,0 +1,6 @@
+*.o
+*.ELF
+*.elf
+*.IRX
+*.map
+*.lst
