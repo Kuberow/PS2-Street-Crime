@@ -1,0 +1,38 @@
+name: Build PS2 Street Crime
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: ps2dev/ps2dev:latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Build PS2 executable
+        run: |
+          echo "PS2DEV=$PS2DEV"
+          echo "PS2SDK=$PS2SDK"
+          echo "GSKIT=$GSKIT"
+          make clean
+          make -j2
+      - name: Verify executable
+        run: |
+          test -s STREETCRIME.ELF
+          file STREETCRIME.ELF
+      - name: Upload ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps2-street-crime-elf
+          path: STREETCRIME.ELF
+          if-no-files-found: error
+          retention-days: 30
