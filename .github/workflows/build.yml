@@ -19,7 +19,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Install build tools
-        run: apk add --no-cache make file cmake git pkgconf
+        run: apk add --no-cache make file cmake git pkgconf cdrkit
       - name: Build gsKit libraries
         run: |
           git clone --depth 1 https://github.com/ps2dev/gsKit.git /tmp/gsKit
@@ -34,18 +34,33 @@ jobs:
           cmake --install /tmp/gsKit/build
       - name: Build PS2 executable
         run: |
-          echo "PS2DEV=$PS2DEV"
-          echo "PS2SDK=$PS2SDK"
-          echo "GSKIT=$GSKIT"
           test -f "$GSKIT/lib/libgskit.a"
           test -f "$GSKIT/lib/libdmakit.a"
           make clean
           make -j2
-      - name: Verify executable
+      - name: Create bootable PS2 disc image
         run: |
           test -s STREETCRIME.ELF
-          file STREETCRIME.ELF
-      - name: Upload ELF
+          mkdir -p disc
+          cp STREETCRIME.ELF disc/STREETCRIME.ELF
+          printf 'BOOT2 = cdrom0:\\STREETCRIME.ELF;1\nVER = 1.00\n' > disc/SYSTEM.CNF
+          mkisofs -o STREETCRIME.iso \
+            -V STREETCRIME \
+            -sysid PLAYSTATION \
+            -volset STREETCRIME \
+            -publisher KUBEROW \
+            -application STREETCRIME \
+            -iso-level 2 -l -r disc
+          test -s STREETCRIME.iso
+          file STREETCRIME.iso
+      - name: Upload PS2 disc image
+        uses: actions/upload-artifact@v4
+        with:
+          name: ps2-street-crime-disc
+          path: STREETCRIME.iso
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload standalone ELF
         uses: actions/upload-artifact@v4
         with:
           name: ps2-street-crime-elf
